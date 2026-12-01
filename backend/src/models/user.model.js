@@ -17,6 +17,8 @@ const userSchema = new Schema(
         salt: String
     }
 );
+
+
 userSchema.virtual('password').set( function(password) {
     this._password = password
     this.salt = this.makeSalt();

@@ -3,7 +3,7 @@ import mongoose, { Schema } from "mongoose"
 const ingredientSchema = new Schema(
     {
         post_id: {
-            type: mongoose.ObjectId,
+            type: { type: Schema.Types.ObjectId, ref: 'Post' },
             required: "parent post not specified for ingredient",
             unique: false
         },

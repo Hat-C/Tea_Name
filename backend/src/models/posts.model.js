@@ -1,9 +1,10 @@
 import mongoose, { Schema } from "mongoose"
 
+/*if you think it would flow better feel free to change {user_id: Schema.Types.ObjectId} to {user_name: Schema.Types.String}*/
 const postSchema = new Schema(
     {
         user_id: {
-            type: mongoose.ObjectId,
+            type: { type: Schema.Types.ObjectId, ref: 'User' },
             required: "no user specified",
             unique: true
         },
