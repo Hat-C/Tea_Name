@@ -10,8 +10,8 @@ const startServer = async () => {
             console.log("error???", error);
             throw error;
         });
-        app.listen(ENV.PORT || 8000, () => {
-            console.log(`server running on port ${ENV.PORT}`);
+        app.listen(ENV.DB_PORT || 8000, () => {
+            console.log(`server running on port ${ENV.DB_PORT}`);
         });
     } catch (error) {
         console.log("connection failure", error);
