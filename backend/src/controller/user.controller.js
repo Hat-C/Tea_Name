@@ -59,8 +59,8 @@ const getAllUserIds = async (req,res) => {
 }
 
 
-//import extend from "lodash/extend.js";
-const ld = require('lodash');
+import extend from 'lodash';
+//const ld = require('lodash');
  
 const createUser = async (req, res) => {
     const user = new User(req.body);
@@ -116,7 +116,7 @@ const readUser = (req, res) => {
 const updateUser = async (req, res) => {
     try {
         let user = req.profile;
-        user = ld.extend(user, req.body);
+        user = extend(user, req.body);
         user.updated = Date.now();
         await user.save(); 
         user.hashed_password = undefined;
@@ -138,7 +138,7 @@ const removeUser = async (req, res) => {
         return res.status(400).json({error: err.message});
     }
 };
-export default { createUser, userByID, readUser, listUsers, removeUser, updateUser }
+export { createUser, userByID, readUser, listUsers, removeUser, updateUser }
 
 
 //module.exports = {userById, createUser, deleteUser};

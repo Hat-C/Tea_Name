@@ -1,9 +1,9 @@
-import User from '../models/user.model.js'
+import {User} from '../models/user.model.js'
 import jwt from 'jsonwebtoken'
 import jwtSecret from '../../env.js'
-//import expressjwt from "express-jwt";
-
-const expressjwt = require('express-jwt');
+import expressjwt from "express-jwt";
+//const { expressjwt: expressJwt } = require('express-jwt');
+//const expressJWT = expressjwt;
 const signin = (req, res) => {
     try {
         const {username, password} = req.body;
@@ -27,7 +27,7 @@ const signout = (req, res) => {
     res.clearCookie("t");
     return res.status(200).json({message: "signed out"});
 }
-const requireSignin = expressjwt({secret: jwtSecret, userProperty: 'auth'})
+const requireSignin = expressjwt.expressjwt({secret: jwtSecret, userProperty: 'auth', algorithms: ["HS256"]})
 const hasAuthorization = (req, res) => {
     const authorized = req.profile && req.auth && req.profile._id == req.auth._id;
     if (!(authorized)) {
@@ -36,5 +36,5 @@ const hasAuthorization = (req, res) => {
     next()
 }
 
-module.exports = { signin, signout, requireSignin, hasAuthorization}
+export { signin, signout, requireSignin, hasAuthorization}
 //module.exports = {userLogIn};
