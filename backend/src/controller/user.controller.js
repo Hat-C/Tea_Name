@@ -84,36 +84,37 @@ const list = async (req, res) => {
  
 const userByID = async (req, res, next, id) => {
     try {
-        let user = await User.findById(id);
+        //console.log(id);
+        let user = await User.findById(id).exec();
         if (!user) {
-            return res.status(400).json({error: "User not found",});
+            return res.status(404).json({error: "User not found"});
         }
-        res.profile = user;
+        req.profile = user;
         next();
     } catch (err) {
         return res.status(400).json({error: "Could not retrieve user"});
     }
 }; 
 
-const userByName = async (req, res) => {
+const userByName = async (req, res) => { //this is called by other functions not postman
     try {
-        console.log(res);
-        let user = await User.find({user_name: req.user_name}, function(err,docs) {
-            if(err) {
+        let user = await User.find(
+            {user_name: req.user_name}
+        ).select("_id user_name hashed_password salt").exec().catch(
+            error => { 
                 console.log("ERROR FINDING USER");
-            } else { return docs; }
-        });
-        if (!user) {
-            return res.status(400).json({error: "User not found B",});
-        }
-        console.log("BJH NKJSHBDKNF");
-        return res.json(user);
+                return res.status(400).json({error: "User not found A"});
+            }
+        );
+        return user[0];
     } catch (err) {
+        console.log(err);
         return res.status(400).json({error: "Could not retrieve user"});
     }
 };
  
 const read = (req, res) => {
+    console.log(req.profile);
     req.profile.hashed_password = undefined;
     req.profile.salt = undefined;
     return res.json(req. profile);
