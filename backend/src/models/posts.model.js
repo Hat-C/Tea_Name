@@ -32,4 +32,4 @@ postSchema.path('created').validate( function(v) {
         { this.invalidate('created', 'creation date cannot be in the future') }
 }, null);
 
-export const Post = mongoose.model("Post", postSchema);
+export default mongoose.model("Post", postSchema);

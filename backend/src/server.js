@@ -1,23 +1,33 @@
-import express from 'express';
-import userRouter from './routes/user.route.js';
-//var express = require("express");
+import express from 'express'
+import bodyParser from 'body-parser'
+import cookieParser from 'cookie-parser'
+import compress from 'compression' 
+import cors from 'cors' 
+import helmet from 'helmet'
+import userRoutes from './routes/user.route.js'
+import authRoutes from './routes/auth.route.js'
 
 const app = express();
-app.use(express.json());
 
-//const DBRouter = require("/config/databaseValues.js");
-app.use("/api/v1/users", userRouter);
+app.use(express.json()); 
+app.use(express.urlencoded({ extended: true }));
+app.use(bodyParser.json())
+app.use(bodyParser.urlencoded({ extended: true }))
+
+app.use("/", userRoutes);
+app.use("/", authRoutes);
+
+app.use(cookieParser())
+app.use(compress())
+app.use(helmet())
+app.use(cors())
+app.use((err, req, res, next) => {
+    if(err.name === 'UnauthorizedError') {
+        res.status(401).json({"error" : err.name + ": "+err.message})
+    } else if (err) {
+        res.status(400).json({"error":err.name+": "+err.message})
+        console.log(err)
+    }
+})
 
 export default app;
-//app.use("/src", DBRouter);
-
-/*
-app.use("/", function (req, res) {
-    res.send ("Welcome to User application");
-});
-
-app.listen(3000);
-
-console.log("Server running at http://localhost:3000/");
-
-module.exports = app;*/

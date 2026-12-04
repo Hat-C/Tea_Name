@@ -32,4 +32,4 @@ const ingredientSchema = new Schema(
 ingredientSchema.index({ post_id: 1, ingredient_name: 1}, { unique: true });
 /* post_id and ingredient_name should be a compound key*/
 
-export const Ingredient = mongoose.model("Ingredient", ingredientSchema);
+export default mongoose.model("Ingredient", ingredientSchema);

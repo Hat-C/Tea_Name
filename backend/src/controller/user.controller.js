@@ -1,4 +1,4 @@
-import { User } from '../models/user.model.js';
+import User from '../models/user.model.js';
 
 /*
 200: ok
@@ -62,7 +62,8 @@ const getAllUserIds = async (req,res) => {
 import extend from 'lodash';
 //const ld = require('lodash');
  
-const createUser = async (req, res) => {
+const create = async (req, res) => {
+    const {user_name, password} = req.body;
     const user = new User(req.body);
     try {
         await user.save();
@@ -72,9 +73,9 @@ const createUser = async (req, res) => {
     }
 };
 
-const listUsers = async (req, res) => {
+const list = async (req, res) => {
     try {
-        let users = await User.find().select("name updated created");
+        let users = await User.find().select("_id user_name hashed_password salt");
         res.json(users);
     } catch (err) {
         return res.status(400).json({error: errorHandler.getErrorMessage(err)});
@@ -87,33 +88,38 @@ const userByID = async (req, res, next, id) => {
         if (!user) {
             return res.status(400).json({error: "User not found",});
         }
-        req.profile = user;
+        res.profile = user;
         next();
     } catch (err) {
         return res.status(400).json({error: "Could not retrieve user"});
     }
 }; 
 
-const userByName = async (req, res, next, userName) => {
+const userByName = async (req, res) => {
     try {
-        let user = await User.find({user_name: userName});
+        console.log(res);
+        let user = await User.find({user_name: req.user_name}, function(err,docs) {
+            if(err) {
+                console.log("ERROR FINDING USER");
+            } else { return docs; }
+        });
         if (!user) {
-            return res.status(400).json({error: "User not found",});
+            return res.status(400).json({error: "User not found B",});
         }
-        req.profile = user;
-        next();
+        console.log("BJH NKJSHBDKNF");
+        return res.json(user);
     } catch (err) {
         return res.status(400).json({error: "Could not retrieve user"});
     }
 };
  
-const readUser = (req, res) => {
+const read = (req, res) => {
     req.profile.hashed_password = undefined;
     req.profile.salt = undefined;
     return res.json(req. profile);
 };
  
-const updateUser = async (req, res) => {
+const update = async (req, res) => {
     try {
         let user = req.profile;
         user = extend(user, req.body);
@@ -127,7 +133,7 @@ const updateUser = async (req, res) => {
     }
 };
 
-const removeUser = async (req, res) => {
+const remove = async (req, res) => {
     try {
         let user = req.profile;
         let deletedUser = await user.deleteOne();
@@ -138,7 +144,8 @@ const removeUser = async (req, res) => {
         return res.status(400).json({error: err.message});
     }
 };
-export { createUser, userByID, readUser, listUsers, removeUser, updateUser }
+
+export default {create, userByID, userByName, read, list, remove, update};
 
 
 //module.exports = {userById, createUser, deleteUser};

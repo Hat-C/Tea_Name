@@ -1,12 +1,13 @@
-import {Router} from 'express';
-import {createUser, userByID, readUser, listUsers, removeUser, updateUser} from '../controller/user.controller.js'
-import {requireSignin, hasAuthorization} from '../controller/auth.controller.js'
-const userRouter = Router();
-userRouter.route('/api/users').get(listUsers).post(createUser);
-userRouter.route('/').post(createUser);
-userRouter.route('/api/users/:userId').get(requireSignin, readUser).put(requireSignin, hasAuthorization, updateUser).delete(requireSignin, hasAuthorization, removeUser)
-userRouter.param('userId', userByID)
-userRouter.route('/api/users/:userId').get(readUser)
-userRouter.route('/api/users/:userId').put(updateUser)
-userRouter.route('/api/users/:userId').delete(removeUser)
+import express from 'express';
+import UserController from '../controller/user.controller.js'
+import authController from '../controller/auth.controller.js'
+const userRouter = express.Router();
+userRouter.route('/api/users').post(UserController.create);
+userRouter.route('/api/users').get(UserController.list);
+userRouter.route('/api/users/:userId').get(authController.requireSignin, UserController.read).put(authController.requireSignin, authController.hasAuthorization, UserController.update).delete(authController.requireSignin, authController.hasAuthorization, UserController.remove)
+userRouter.param('userId', UserController.userByID)
+userRouter.param('username', UserController.userByName)
+userRouter.route('/api/users/:userId').get(UserController.read)
+userRouter.route('/api/users/:userId').put(UserController.update)
+userRouter.route('/api/users/:userId').delete(UserController.remove)
 export default userRouter;

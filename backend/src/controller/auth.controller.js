@@ -1,4 +1,4 @@
-import {User} from '../models/user.model.js'
+import User from './user.controller.js'
 import jwt from 'jsonwebtoken'
 import jwtSecret from '../../env.js'
 import expressjwt from "express-jwt";
@@ -6,16 +6,19 @@ import expressjwt from "express-jwt";
 //const expressJWT = expressjwt;
 const signin = (req, res) => {
     try {
-        const {username, password} = req.body;
-        let user = User.findOne({user_name: {username} });
+        //const username = req.body.username;
+        let password = req.body.password;
+        //const {user_name, password} = req.body;
+        let user = User.userByName({user_name: req.body.username });
+        //console.log(user);
         if(!user) {
             return res.status(400).json({message: "no username exists"});
-        } else if (!user.authenticate(req.body.password)) {
+        } else if (!password||!user.authenticate(req.body.password)) {
             return res.status(401).json({message: "invalid password"});
         } else {
             const token = jwt.sign({ _id: user._id }, jwtSecret);
             res.cookie('t', token, {expire: new Date() + 9999});
-            return res.json({token, user: {_id: user._id, name: user.user_name}});
+            return res.json({token, user: {_id: user._id, user_name: user.user_name}});
             //await User.findByIdAndUpdate(userId, {user_name: {username}, password: {password}});
             //res.status(201).json({message: "user updated", user: {id: req.userId, username: req.username, passwordChanged: req.password!=null}});
         }
@@ -36,5 +39,5 @@ const hasAuthorization = (req, res) => {
     next()
 }
 
-export { signin, signout, requireSignin, hasAuthorization}
+export default { signin, signout, requireSignin, hasAuthorization}
 //module.exports = {userLogIn};
