@@ -15,7 +15,7 @@ const ingredientSchema = new Schema(
         measure_unit: {
             type: String,
             enum: {
-                values: ['mg', 'ml'],
+                values: ['mg','g','kg','ml','l','kl','fl oz','gi','pi','qt','gal','stick','item'],
                 message: '{VALUE} is not supported'
             },
             required: "ingredient needs a specified unit",

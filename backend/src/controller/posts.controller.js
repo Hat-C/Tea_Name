@@ -13,8 +13,9 @@ const getAllPostIds = async (req,res) => {
 import extend from "lodash/extend.js";
 
 //user_id, created, updated, post_title,steep_in_seconds
-const createPost = async (req, res) => {
-    let post = new Post(req.body);
+const create = async (req, res) => {
+    const {user_id, post_title, steep_in_seconds, waterNeededValue, waterNeededUnit} = req.body;
+    const post = new Post(req.body);
     try {
         await post.save();
         return res.status(200).json({message: "Successfully signed up!"});
@@ -23,7 +24,7 @@ const createPost = async (req, res) => {
     }
 };
 
-const listPosts = async (req, res) => {
+const list = async (req, res) => {
     try {
         let posts = await Post.find().select("post_title created updated steep_in_seconds");
         res.json(posts);
@@ -32,9 +33,9 @@ const listPosts = async (req, res) => {
     } 
 };
  
-const PostByID = async (req, res, next, id) => {
+const postByID = async (req, res, next, id) => {
     try {
-        let post = await Post.findById(id);
+        let post = await Post.findById(id).exec();
         if (!post) {
             return res.status(400).json({error: "post not found",});
         }
@@ -44,27 +45,12 @@ const PostByID = async (req, res, next, id) => {
         return res.status(400).json({error: "Could not retrieve post"});
     }
 }; 
-
-const PostByName = async (req, res, next, PostName) => {
-    try {
-        let post = await Post.find({Post_name: PostName});
-        if (!Post) {
-            return res.status(400).json({error: "Post not found",});
-        }
-        req.profile = Post;
-        next();
-    } catch (err) {
-        return res.status(400).json({error: "Could not retrieve Post"});
-    }
+ 
+const read = (req, res) => {
+    return res.json(req.profile);
 };
  
-const readPost = (req, res) => {
-    req.profile.hashed_password = undefined;
-    req.profile.salt = undefined;
-    return res.json(req. profile);
-};
- 
-const updatePost = async (req, res) => {
+const update = async (req, res) => {
     try {
         let post = req.profile;
         post = extend(Post, req.body);
@@ -78,15 +64,13 @@ const updatePost = async (req, res) => {
     }
 };
 
-const removePost = async (req, res) => {
+const remove = async (req, res) => {
     try {
         let post = req.profile;
         let deletedPost = await post.deleteOne();
-        deletedPost.hashed_password = undefined;
-        deletedPost.salt = undefined;
         res.json(deletedPost);
     } catch (err) {
         return res.status(400).json({error: err.message});
     }
 };
-export default { createPost, PostByID, readPost, listPosts, removePost, updatePost }
+export default { create, postByID, read, list, remove, update }

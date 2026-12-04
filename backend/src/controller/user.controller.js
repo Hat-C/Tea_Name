@@ -84,7 +84,6 @@ const list = async (req, res) => {
  
 const userByID = async (req, res, next, id) => {
     try {
-        //console.log(id);
         let user = await User.findById(id).exec();
         if (!user) {
             return res.status(404).json({error: "User not found"});

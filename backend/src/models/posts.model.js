@@ -24,6 +24,20 @@ const postSchema = new Schema(
             type: Number,
             required: true,
             unique: false
+        },
+        waterNeededValue: {
+            type: Number,
+            required: "specify how much water used",
+            unique: false
+        },
+        waterNeededUnit: {
+            type: String,
+            enum: {
+                values: ['ml', 'l', 'fl oz', 'gi', 'pi', 'qt', 'gal'],
+                message: '{VALUE} is not supported'
+            },
+            required: "specify the unit of measurement for water content",
+            unique: false
         }
     }
 );
