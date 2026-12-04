@@ -10,7 +10,7 @@ const signin = (req, res) => {
         let password = req.body.password;
         //const {user_name, password} = req.body;
         let user = User.userByName({user_name: req.body.username });
-        //console.log(user);
+        console.log(user);
         if(!user) {
             return res.status(400).json({message: "no username exists"});
         } else if (!password||!user.authenticate(req.body.password)) {
