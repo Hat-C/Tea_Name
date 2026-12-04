@@ -8,11 +8,11 @@ function Login() {
 
             <form>
                 <div>
-                    <label htmlFor="email">Email:</label>
+                    <label htmlFor="username">Username:</label>
                     <input
-                        type="email"
-                        id="email"
-                        name="email"
+                        type="username"
+                        id="username"
+                        name="username"
                         required
                     />
                 </div>
@@ -33,4 +33,4 @@ function Login() {
     );
 }
 
-export default Signin;
+export default Login;
