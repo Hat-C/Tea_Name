@@ -5,7 +5,6 @@ const postSchema = new Schema(
     {
         user_id: {
             type: { type: Schema.Types.ObjectId, ref: 'User' },
-            required: "no user specified",
             unique: true
         },
         created: {

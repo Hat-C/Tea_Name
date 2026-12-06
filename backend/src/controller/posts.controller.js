@@ -1,4 +1,4 @@
-import { Post } from '../models/posts.model.js';
+import Post from '../models/posts.model.js';
 
 const getAllPostIds = async (req,res) => {
     try {
