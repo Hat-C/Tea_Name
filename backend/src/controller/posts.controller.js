@@ -14,7 +14,7 @@ import extend from "lodash/extend.js";
 
 //user_id, created, updated, post_title,steep_in_seconds
 const create = async (req, res) => {
-    const {user_id, post_title, steep_in_seconds, waterNeededValue, waterNeededUnit} = req.body;
+    //const {_id, user_id, post_title, steep_in_seconds, waterNeededValue, waterNeededUnit, ingredients} = req.body;
     const post = new Post(req.body);
     try {
         await post.save();
@@ -26,7 +26,7 @@ const create = async (req, res) => {
 
 const list = async (req, res) => {
     try {
-        let posts = await Post.find().select("post_title created updated steep_in_seconds");
+        let posts = await Post.find().select("_id user_id createdAt updatedAt post_title steep_in_seconds waterNeededValue waterNeededUnit ingredients");
         res.json(posts);
     } catch (err) {
         return res.status(400).json({error: errorHandler.getErrorMessage(err)});
@@ -55,9 +55,7 @@ const update = async (req, res) => {
         let post = req.profile;
         post = extend(Post, req.body);
         post.updated = Date.now();
-        await post.save(); 
-        post.hashed_password = undefined;
-        post.salt = undefined;
+        await post.save();
         res.json(post);
     } catch (err) {
         return res.status(400).json({error: err.message});

@@ -14,7 +14,8 @@ const userSchema = new Schema(
             type: String
         },
         salt: String
-    }
+    },
+    {timestamps: true}
 );
 import crypto from 'crypto';
 userSchema.virtual('password').set(
@@ -36,6 +37,7 @@ userSchema.path('hashed_password').validate(function(v) {
 }, null);
 userSchema.methods = {
     authenticate(plainText) {
+        console.log("called with methods");
         return this.encryptPassword(plainText) === this.hashed_password
     },
     encryptPassword: function(password) {
@@ -51,6 +53,7 @@ userSchema.methods = {
     }
 }
 userSchema.authenticate = function (plainText) {
+    console.log("called with base");
     return this.encryptPassword(plainText) === this.hashed_password
 }
 

@@ -3,31 +3,20 @@ import mongoose, { Schema } from "mongoose"
 /*if you think it would flow better feel free to change {user_id: Schema.Types.ObjectId} to {user_name: Schema.Types.String}*/
 const postSchema = new Schema(
     {
-        user_id: {
-            type: { type: Schema.Types.ObjectId, ref: 'User' },
-            unique: true
-        },
-        created: {
-            type: Date,
-            default: Date.now
-        },
-        updated: Date.now,
+        user_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
         post_title: {
             type: String,
             required: "no title set",
-            unique: false,
             trim: true,
             maxLength: 255
         },
         steep_in_seconds: {
             type: Number,
-            required: true,
-            unique: false
+            required: true
         },
         waterNeededValue: {
             type: Number,
-            required: "specify how much water used",
-            unique: false
+            required: "specify how much water used"
         },
         waterNeededUnit: {
             type: String,
@@ -35,14 +24,28 @@ const postSchema = new Schema(
                 values: ['ml', 'l', 'fl oz', 'gi', 'pi', 'qt', 'gal'],
                 message: '{VALUE} is not supported'
             },
-            required: "specify the unit of measurement for water content",
-            unique: false
-        }
-    }
+            required: "specify the unit of measurement for water content"
+        },
+        ingredients: [{
+            ingredient_name: {
+                type: String,
+                required: "ingredient needs a name",
+            },
+            measure_numeric: {
+                type: Number,
+                required: "ingredient needs a numeric value"
+            },
+            measure_unit: {
+                type: String,
+                enum: {
+                    values: ['mg','g','kg','ml','l','kl','fl oz','gi','pi','qt','gal','stick','item'],
+                    message: '{VALUE} is not supported'
+                },
+                required: "ingredient needs a specified unit"
+            }
+        }]
+    },
+    {timestamps: true}
 );
-postSchema.path('created').validate( function(v) {
-    if (created>Date.now)
-        { this.invalidate('created', 'creation date cannot be in the future') }
-}, null);
 
 export default mongoose.model("Post", postSchema);

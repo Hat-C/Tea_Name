@@ -96,20 +96,29 @@ const userByID = async (req, res, next, id) => {
 }; 
 
 const userByName = async (req, res) => { //this is called by other functions not postman
-    try {
-        let user = await User.find(
+    console.log("userByName: A");
+        await User.findOne(
             {user_name: req.user_name}
-        ).select("_id user_name hashed_password salt").exec().catch(
-            error => { 
-                console.log("ERROR FINDING USER");
+        ).select("_id user_name hashed_password salt").exec().then(
+            data => {
+                console.log("userByName: success")
+                console.log(data);
+                return data.profile;
+            }
+        ).catch(
+            error => {
+                console.log("userByName: failure")
+                //console.log("ERROR FINDING USER");
                 return res.status(400).json({error: "User not found A"});
             }
         );
-        return user[0];
+        /*
+    try {
+        
     } catch (err) {
         console.log(err);
         return res.status(400).json({error: "Could not retrieve user"});
-    }
+    } */
 };
  
 const read = (req, res) => {
@@ -133,17 +142,39 @@ const update = async (req, res) => {
     }
 };
 
-const remove = async (req, res) => {
+/*
+const remove = async (req, res, next, id) => {
     try {
-        let user = req.profile;
+        //let user = req.profile;
+
+        let user = await User.findById(id).exec();
+        if (!user) { return res.status(404).json({error: "User not found"}); }
         let deletedUser = await user.deleteOne();
         deletedUser.hashed_password = undefined;
         deletedUser.salt = undefined;
         res.json(deletedUser);
+        next();        
     } catch (err) {
         return res.status(400).json({error: err.message});
     }
-};
+}; */
+
+const remove = async (req, res) => {
+    try {
+        console.log("remove: A");
+        let user = req.profile;
+        console.log("remove: B");
+        let deletedUser = await user.deleteOne();
+        console.log("remove: C");
+        deletedUser.hashed_password = undefined;
+        console.log("remove: D");
+        deletedUser.salt = undefined;
+        console.log("remove: E");
+        res.json(deletedUser);
+    } catch (err) {
+        return res.status(400).json({ error: errorHandler.getErrorMessage(err), });
+    }
+}
 
 export default {create, userByID, userByName, read, list, remove, update};
 

@@ -1,3 +1,4 @@
+/*
 import mongoose, { Schema } from "mongoose"
 
 const ingredientSchema = new Schema(
@@ -30,6 +31,6 @@ const ingredientSchema = new Schema(
     }
 );
 ingredientSchema.index({ post_id: 1, ingredient_name: 1}, { unique: true });
-/* post_id and ingredient_name should be a compound key*/
 
 export default mongoose.model("Ingredient", ingredientSchema);
+*/
