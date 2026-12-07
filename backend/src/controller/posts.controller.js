@@ -49,7 +49,7 @@ const postByID = async (req, res, next, id) => {
 const read = (req, res) => {
     return res.json(req.profile);
 };
- 
+/* 
 const update = async (req, res) => {
     try {
         let post = req.profile;
@@ -60,7 +60,21 @@ const update = async (req, res) => {
     } catch (err) {
         return res.status(400).json({error: err.message});
     }
+}; */
+ 
+const update = async (req, res) => {
+    try { 
+        let post = req.profile;
+        post = extend(post, req.body);
+        post.updatedAt = Date.now();
+        await post.save();
+        res.json(post);
+    } catch (err) {
+        return res.status(400).json({error: err.message});
+        //return res.status(400).json({error: errorHandler.getErrorMessage(err)});
+    }
 };
+
 
 const remove = async (req, res) => {
     try {

@@ -1,5 +1,7 @@
 
 import React from 'react';
+import { create } from "../lib/api-user.js";
+import { signin } from "../lib/api-auth.js";
 
 function Login() {
     return (
@@ -8,15 +10,14 @@ function Login() {
 
             <form>
                 <div>
-                    <label htmlFor="email">Email:</label>
+                    <label htmlFor="username">Username:</label>
                     <input
-                        type="email"
-                        id="email"
-                        name="email"
+                        type="text"
+                        id="username"
+                        name="username"
                         required
                     />
                 </div>
-
                 <div>
                     <label htmlFor="password">Password:</label>
                     <input
@@ -26,8 +27,8 @@ function Login() {
                         required
                     />
                 </div>
-
                 <button type="submit">Sign In</button>
+                <button type="submit">Register</button>
             </form>
         </div>
     );
