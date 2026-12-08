@@ -26,8 +26,10 @@ const signin = async (req, res) => {
                     return res.status(401).json({message: "invalid password"});
                 } else {
                     //console.log(ENV.jwtSecret);
-                    const token = jwt.sign({ _id: user._id }, ENV.jwtSecret);
-                    res.cookie('t', token, {expire: new Date() + 9999});
+                    //let currentTime = new Date();
+                    let currentTime = Date.now();
+                    const token = jwt.sign({ _id: user._id, tokenCreated: currentTime }, ENV.jwtSecret);
+                    res.cookie('t', token, {expire: currentTime + 20});
                     console.log("sign in: success!");
                     return res.json({token, user: {_id: user._id, user_name: user.user_name}});
                     //await User.findByIdAndUpdate(userId, {user_name: {username}, password: {password}});
@@ -71,15 +73,23 @@ const hasAuthorization_user = (req, res, next) => {
     //console.log(req.auth);
     //console.log(req.profile);
     const authorized = req.profile && req.auth && req.profile._id == req.auth._id;
+    const timeout = req.auth.tokenCreated+ENV.token_timeout_ms < Date.now();
+    //console.log(req.auth.tokenCreated+' VS '+Date.now());
+    //console.log(req.auth.tokenCreated+10000<Date.now());
     if (!(authorized)) {
         return res.status(403).json({error: "User is not authorized"})
+    } else if (timeout) {
+         return res.status(403).json({error: "Token has timed out"})
     }
     next();
 }
 const hasAuthorization_post = (req, res, next) => {
     const authorized = req.profile && req.auth && req.profile.user_id == req.auth._id;
+    const timeout = req.auth.tokenCreated+ENV.token_timeout_ms < Date.now();
     if (!(authorized)) {
         return res.status(403).json({error: "User is not authorized"})
+    } else if (timeout) {
+         return res.status(403).json({error: "Token has timed out"})
     }
     next();
 }
