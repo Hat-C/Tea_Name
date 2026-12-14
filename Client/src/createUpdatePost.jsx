@@ -66,11 +66,11 @@ export default function PostsSetter() {
                     <div>
                         <button>delete</button>
                         <label for="ingredient_name_{ind}">ingredient:</label>
-                        <input type="textfield" name="ingredient_name_{ind}" onChange={e => dispatchIngredients({index: ind,field: "name",newValue: e.currentTarget.getValue()})}/>
+                        <input type="textfield" name="ingredient_name_{ind}" onChange={e => dispatchIngredients({index: ind,field: "name",newValue: e.currentTarget.getValue()})} value={ingredientFields[ind].ingredient_name}/>
                         <label for="ingredient_value_{ind}">ingredient:</label>
-                        <input type="number" name="ingredient_value_{ind}" onChange={e => dispatchIngredients({index: ind,field: "measue",newValue: e.currentTarget.getValue()})}/>
+                        <input type="number" name="ingredient_value_{ind}" onChange={e => dispatchIngredients({index: ind,field: "measue",newValue: e.currentTarget.getValue()})} value={ingredientFields[ind].ingredient_value}/>
                         <label for="ingredient_unit_{ind}">ingredient:</label>
-                        <select name="ingredient_unit_{ind}" onChange={e => dispatchIngredients({index: ind,field: "unit",newValue: e.currentTarget.getValue()})}>
+                        <select name="ingredient_unit_{ind}" onChange={e => dispatchIngredients({index: ind,field: "unit",newValue: e.currentTarget.getValue()})} value={ingredientFields[ind].ingredient_unit}>
                             <optgroup label="physical">
                                 <option selected default>item</option>
                                 <option>stick</option>

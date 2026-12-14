@@ -12,7 +12,6 @@ const MainRouter = () => {
             <Layout />
 
             <Routes>
-                <Route path="/" element={<Listing />} />
                 <Route path="/listing" element={<Listing />} />
                 <Route path="/login" element={<Login />} />
             </Routes>
