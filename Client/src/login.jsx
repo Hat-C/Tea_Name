@@ -4,7 +4,7 @@ import { create } from '../lib/api-user.js';
 import { signin } from '../lib/api-auth.js';
 import auth from '../lib/Auth-helper.js';
 
-function Login() {
+function Sign() {
     const navigate = useNavigate();
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
