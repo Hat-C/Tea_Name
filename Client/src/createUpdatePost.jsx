@@ -8,6 +8,7 @@ export default function PostsSetter() {
     const navigate = useNavigate();
 
     const [postExistedBefore, setPostExistedBefore] = useState();
+    const [postObject, dispatchPostData] = useReducer(postUpdater);
     const { postId } = useParams();
 
 
@@ -29,14 +30,13 @@ export default function PostsSetter() {
         const abortController = new AbortController();
         const { signal } = abortController;
 
-
-update({ userId }, { t: jwt.token}, user).then((data) => {
-    if (data?.error) {
-        setValues((prev) => ({ ...prev, error: data.error }));
-    } else {
-        setValues((prev) => ({ ...prev,userId: data._id, NavigateToProfile: true, }));
-    }
-});
+        update({ post_title, steep_in_seconds, waterNeededValue, waterNeededUnit, ingredients }, { t: jwt.token}, postObject).then((data) => {
+            if (data?.error) {
+                setValues((prev) => ({ ...prev, error: data.error }));
+            } else {
+                setValues((prev) => ({ ...prev,post_title: data._id, NavigateToProfile: true, }));
+            }
+        });
 
         update(signal)
             .then((data) => {
