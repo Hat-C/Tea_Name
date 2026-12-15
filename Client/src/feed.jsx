@@ -4,6 +4,8 @@ import { list } from '../lib/api-post.js';
 import { list as listUsers } from '../lib/api-user.js';
 import auth from '../lib/Auth-helper.js';
 import './feed.css';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+
 
 // Turns 150 into "2m 30s", 120 into "2m", 45 into "45s"
 function formatSteep(totalSeconds) {
@@ -25,6 +27,9 @@ function formatIngredient(ingredient) {
 }
 
 export default function Posts() {
+    const navigate = useNavigate();
+
+
     const [posts, setPosts] = useState([]);
     const [usernames, setUsernames] = useState({});
     const [error, setError] = useState('');
@@ -47,14 +52,14 @@ export default function Posts() {
             if (data.error) {
                 setValues({ ...values, error: data.error});
             } else {
-                Navigate('/editPost');
+                navigate('/editPost');
                 setOpen(true);
             }
         });
     }
 
     const updatePost = (post_id) => {
-        Navigate('/editPost/'+post_id);
+        navigate('/editPost/'+post_id);
     }
 
     useEffect(() => {
@@ -88,14 +93,14 @@ export default function Posts() {
 
     return (
         <div className="feed">
-            {currentUserId === item.user_id && (
-                <Link className="post-create" to={`/edit/${item._id}`} title="Create post" aria-label="Create post">
+            {currentUserId!=null && (
+                <button onclick={createPost()}>
                     <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
                         <path d="M3 21l3.5-.8L19.2 7.5a1.6 1.6 0 000-2.3l-.4-.4a1.6 1.6 0 00-2.3 0L3.8 17.5 3 21z"
                               fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
                         <path d="M15 6.5l2.5 2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
                     </svg>
-                </Link>
+                </button>
             )}
             {posts.map((item) => (
                 <article className="post-card" key={item._id}>
@@ -106,13 +111,13 @@ export default function Posts() {
                         </div>
 
                         {currentUserId === item.user_id && (
-                            <Link className="post-edit" to={`/edit/${item._id}`} title="Edit post" aria-label="Edit post">
+                            <button onclick={updatePost(item.user_id)}>
                                 <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
                                     <path d="M3 21l3.5-.8L19.2 7.5a1.6 1.6 0 000-2.3l-.4-.4a1.6 1.6 0 00-2.3 0L3.8 17.5 3 21z"
                                           fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
                                     <path d="M15 6.5l2.5 2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
                                 </svg>
-                            </Link>
+                            </button>
                         )}
                     </div>
 

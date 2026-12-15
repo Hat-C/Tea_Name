@@ -1,12 +1,52 @@
 import React, { useState, useEffect } from 'react';
-import { create, update, read } from "../lib/api-post.js";
+import { update, read, remove } from "../lib/api-post.js";
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 
 export default function PostsSetter() {
 //HOPEFULLY this dispatcher only changes the one OBJECT field, still needs a method to set all the INPUT at once when the original values are read for UPDATING a post
+    const navigate = useNavigate();
+
     const [postExistedBefore, setPostExistedBefore] = useState();
     const { postId } = useParams();
 
+
+    const deletePost = () => {
+        const abortController = new AbortController();
+        const { signal } = abortController;
+
+        remove(signal)
+            .then((data) => {
+                if (data?.error) setError(data.error);
+                else Navigate('/feed');
+            })
+            .catch((err) => {
+                if (err.name !== 'AbortError') setError('Could not delete post.');
+            });
+    }
+
+    const finalizePost = () => {
+        const abortController = new AbortController();
+        const { signal } = abortController;
+
+
+update({ userId }, { t: jwt.token}, user).then((data) => {
+    if (data?.error) {
+        setValues((prev) => ({ ...prev, error: data.error }));
+    } else {
+        setValues((prev) => ({ ...prev,userId: data._id, NavigateToProfile: true, }));
+    }
+});
+
+        update(signal)
+            .then((data) => {
+                if (data?.error) setError(data.error);
+                else Navigate('/feed');
+            })
+            .catch((err) => {
+                if (err.name !== 'AbortError') setError('Could not delete post.');
+            });
+    }
     
     const postUpdater = (state, action) => {
         console.log(action);
@@ -77,20 +117,6 @@ export default function PostsSetter() {
 
     const [ingredientFields, dispatchIngredients] = useReducer(ingredientSetter, []);
     const [postTitle, setPostTile] = useState();
-
-
-    useEffect(() => {
-        const abortController = new AbortController();
-        const signal = abortController.signal;
-        list(signal).then((data) => {
-            if (data?.error) {
-                console.log(data.error);
-            } else {
-                setAllPosts(data);
-            }
-        });
-        return () => abortController.abort();
-    }, []);
 
     return (
         <div>

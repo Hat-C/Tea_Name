@@ -19,11 +19,10 @@ function Login() {
                 console.log(data.error);
             } else {
                 //tell it to go to feed, you don't need to be logged in to view it just send it there automatically
-                Navigate('/feed');
+                navigate('/feed');
                 //This would be the line to do that if it works it should send the user to listing
             }
         });
-        return () => abortController.abort();
     }
 
     return (
