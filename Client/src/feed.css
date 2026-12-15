@@ -1,0 +1,77 @@
+.feed {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 560px;
+    margin: 24px auto;
+}
+
+.post-card {
+    border: 6px solid #000;
+    background: #fff;
+    padding: 16px 20px 22px;
+    color: #111;
+    text-align: left;
+}
+
+.post-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.post-title {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 400;
+}
+
+.post-username {
+    margin: 0 0 0 16px;
+    color: #8b1a2b;
+    font-size: 1.3rem;
+}
+
+.post-edit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border: 4px solid #8b1a2b;
+    color: #8b1a2b;
+    background: #fff;
+    text-decoration: none;
+}
+
+.post-edit:hover {
+    background: #8b1a2b;
+    color: #fff;
+}
+
+.post-summary {
+    margin: 18px 0;
+    font-size: 1.5rem;
+}
+
+.post-ingredients {
+    border: 3px solid #000;
+    padding: 10px 18px 14px;
+}
+
+.post-ingredients h3 {
+    margin: 0 0 6px;
+    font-size: 1.7rem;
+    font-weight: 400;
+}
+
+.post-ingredients ul {
+    margin: 0;
+    padding-left: 44px;
+    list-style: none;
+    font-size: 1.15rem;
+}
+
+.post-ingredients li::before {
+    content: '- ';
+}
