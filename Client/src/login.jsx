@@ -2,12 +2,14 @@
 import React from 'react';
 import { create } from "../lib/api-user.js";
 import { signin } from "../lib/api-auth.js";
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 function Login() {
 
     const [username, setUsername] = useState();
     const [password, setPassword] = useState();
+    const navigate = useNavigate();
+    //trying this lmk if it fails ^
 
     function logIn() {
         const abortController = new AbortController();
@@ -17,6 +19,8 @@ function Login() {
                 console.log(data.error);
             } else {
                 //tell it to go to feed, you don't need to be logged in to view it just send it there automatically
+                Navigate('/feed');
+                //This would be the line to do that if it works it should send the user to listing
             }
         });
         return () => abortController.abort();
