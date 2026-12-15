@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { list } from '../lib/api-post.js';
 import { list as listUsers } from '../lib/api-user.js';
 import auth from '../lib/Auth-helper.js';
 import './feed.css';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 
 // Turns 150 into "2m 30s", 120 into "2m", 45 into "45s"
@@ -27,7 +26,7 @@ function formatIngredient(ingredient) {
 }
 
 export default function Posts() {
-    //const toPostEdit = useNavigate();
+    const navigate = useNavigate();
 
 
     const [posts, setPosts] = useState([]);
@@ -39,28 +38,9 @@ export default function Posts() {
     const currentUserId = auth.isAuthenticated()?.user?._id;
 
 
-    const createPost = () => {
-        const post = {
-            post_title: "title",
-            user_id: currentUserId,
-            steep_in_seconds: 0,
-            waterNeededValue: 0,
-            waterNeededUnit: "ml",
-            ingredients: []
-        }
-        create(post).then((data) => {
-            if (data.error) {
-                setValues({ ...values, error: data.error});
-            } else {
-                useNavigate('/postEdit/'+data._id);
-                setOpen(true);
-            }
-        });
-    }
-
-    const updatePost = (post_id) => {
-        useNavigate('/postEdit/'+post_id);
-    }
+    // New posts are created on the editor page when the user presses save
+    const createPost = () => navigate('/postEdit');
+    const updatePost = (post_id) => navigate('/postEdit/' + post_id);
 
     useEffect(() => {
         const abortController = new AbortController();
@@ -94,8 +74,8 @@ export default function Posts() {
     return (
         <div className="feed">
 
-            {auth.isAuthenticated()?(
-                <button onclick={createPost()}>
+            {currentUserId!=null?(
+                <button className="post-edit" onClick={createPost} title="New post">
                     <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
                         <path d="M3 21l3.5-.8L19.2 7.5a1.6 1.6 0 000-2.3l-.4-.4a1.6 1.6 0 00-2.3 0L3.8 17.5 3 21z"
                               fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
@@ -114,7 +94,7 @@ export default function Posts() {
                         </div>
 
                         {currentUserId === item.user_id?(
-                            <button onclick={updatePost(item._id)}>
+                            <button className="post-edit" onClick={() => updatePost(item._id)} title="Edit post">
                                 <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
                                     <path d="M3 21l3.5-.8L19.2 7.5a1.6 1.6 0 000-2.3l-.4-.4a1.6 1.6 0 00-2.3 0L3.8 17.5 3 21z"
                                           fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
@@ -131,7 +111,7 @@ export default function Posts() {
                     <div className="post-ingredients">
                         <h3>ingredients</h3>
                         <ul>
-                            {item.ingredients.map((ingredient, index) => (
+                            {(item.ingredients || []).map((ingredient, index) => (
                                 <li key={index}>{formatIngredient(ingredient)}</li>
                             ))}
                         </ul>

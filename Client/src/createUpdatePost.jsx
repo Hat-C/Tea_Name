@@ -1,189 +1,167 @@
 import React, { useState, useEffect } from 'react';
-import { update, read, remove } from "../lib/api-post.js";
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
+import { create, read, update, remove } from '../lib/api-post.js';
+import auth from '../lib/Auth-helper.js';
 
+// These lists match the allowed values in backend/src/models/posts.model.js
+const WATER_UNITS = ['ml', 'l', 'fl oz', 'gi', 'pi', 'qt', 'gal'];
+const INGREDIENT_UNITS = ['item', 'stick', 'mg', 'g', 'kg', 'ml', 'l', 'kl', 'fl oz', 'gi', 'pi', 'qt', 'gal'];
 
-export default function PostsSetter() {
-//HOPEFULLY this dispatcher only changes the one OBJECT field, still needs a method to set all the INPUT at once when the original values are read for UPDATING a post
+const blankIngredient = () => ({ ingredient_name: '', measure_numeric: '', measure_unit: 'item' });
+
+// /postEdit        -> create a new post
+// /postEdit/:postId -> edit (or delete) an existing post
+export default function PostEdit() {
     const navigate = useNavigate();
-
-    const [postExistedBefore, setPostExistedBefore] = useState();
-    const [postObject, dispatchPostData] = useReducer(postUpdater);
     const { postId } = useParams();
+    const session = auth.isAuthenticated(); // { token, user: { _id, user_name } } or false
 
+    const [title, setTitle] = useState('');
+    const [waterValue, setWaterValue] = useState('');
+    const [waterUnit, setWaterUnit] = useState('ml');
+    const [minutes, setMinutes] = useState('');
+    const [seconds, setSeconds] = useState('');
+    const [ingredients, setIngredients] = useState([blankIngredient()]);
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
 
-    const deletePost = () => {
-        const abortController = new AbortController();
-        const { signal } = abortController;
-
-        remove(signal)
-            .then((data) => {
-                if (data?.error) setError(data.error);
-                else Navigate('/feed');
-            })
-            .catch((err) => {
-                if (err.name !== 'AbortError') setError('Could not delete post.');
-            });
-    }
-
-    const finalizePost = () => {
-        const abortController = new AbortController();
-        const { signal } = abortController;
-
-        update({ post_title, steep_in_seconds, waterNeededValue, waterNeededUnit, ingredients }, { t: jwt.token}, postObject).then((data) => {
-            if (data?.error) {
-                setValues((prev) => ({ ...prev, error: data.error }));
-            } else {
-                setValues((prev) => ({ ...prev,post_title: data._id, NavigateToProfile: true, }));
-            }
-        });
-
-        update(signal)
-            .then((data) => {
-                if (data?.error) setError(data.error);
-                else Navigate('/feed');
-            })
-            .catch((err) => {
-                if (err.name !== 'AbortError') setError('Could not delete post.');
-            });
-    }
-    
-    const postUpdater = (state, action) => {
-        console.log(action);
-        if(action.setAll!=null&&action.setAll) {
-            return action.postData;
-        } else {
-            let borrow = postData;
-            switch(action.field) {
-                case "title":
-                    borrow.post_title = action.newValue;
-                    break;
-                case "steep_time":
-                    borrow.steep_in_seconds = action.newValue;
-                    break;
-                case "water_needed_value":
-                    borrow.waterNeededValue = action.newValue;
-                    break;
-                case "water_needed_unit":
-                    borrow.waterNeededUnit = action.newValue;
-                    break;
-                case "ingredients":
-                    borrow.ingredients = action.newValue;
-                    break;
-            }
-            return borrow;
-        }
-        
-    };
-    
+    // When editing, load the existing post into the form
     useEffect(() => {
+        if (!postId || !session) return;
         const abortController = new AbortController();
-        const { signal } = abortController;
-
-        read(signal)
+        read({ postId }, { t: session.token }, abortController.signal)
             .then((data) => {
-                if (data?.error) setError(data.error);
-                else dispatchPostData({setAll: true, postData: data});
+                if (data?.error) {
+                    setError(data.error);
+                    return;
+                }
+                setTitle(data.post_title || '');
+                setWaterValue(data.waterNeededValue ?? '');
+                setWaterUnit(data.waterNeededUnit || 'ml');
+                setMinutes(Math.floor((data.steep_in_seconds || 0) / 60));
+                setSeconds((data.steep_in_seconds || 0) % 60);
+                setIngredients(data.ingredients?.length ? data.ingredients : [blankIngredient()]);
             })
             .catch((err) => {
-                if (err.name !== 'AbortError') setError('Could not load posts.');
+                if (err.name !== 'AbortError') setError('Could not load this post.');
             });
         return () => abortController.abort();
-    }, []);
+    }, [postId]);
 
-    const ingredientSetter = (state, action) => {
-        console.log(action);
-        let borrow = ingredientDivs;
-        switch(action.field) {
-            case "name":
-                borrow[action.index].ingredient_name = action.newValue;
-                break;
-            case "measure":
-                borrow[action.index].ingredient_value = action.newValue;
-                break;
-            case "unit":
-                borrow[action.index].ingredient_unit = action.newValue;
-                break;
-            case "remove":
-                borrow.splice(action.index, 1);
-                break;
-            case "add":
-                borrow.push(action.newValue);
-                break;
+    if (!session) {
+        return (
+            <div>
+                <p>You need to be signed in to write a post.</p>
+                <Link to="/sign">Go to sign in</Link>
+            </div>
+        );
+    }
+
+    const changeIngredient = (index, field, value) => {
+        setIngredients((list) => list.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+    };
+    const addIngredient = () => setIngredients((list) => [...list, blankIngredient()]);
+    const removeIngredient = (index) => setIngredients((list) => list.filter((_, i) => i !== index));
+
+    const handleSave = async (event) => {
+        event.preventDefault();
+        setError('');
+        setBusy(true);
+        const post = {
+            user_id: session.user._id,
+            post_title: title,
+            waterNeededValue: Number(waterValue),
+            waterNeededUnit: waterUnit,
+            steep_in_seconds: (Number(minutes) || 0) * 60 + (Number(seconds) || 0),
+            ingredients: ingredients
+                .filter((i) => i.ingredient_name.trim() !== '')
+                .map((i) => ({
+                    ingredient_name: i.ingredient_name.trim(),
+                    measure_numeric: Number(i.measure_numeric),
+                    measure_unit: i.measure_unit,
+                })),
+        };
+        try {
+            const data = postId
+                ? await update({ postId }, { t: session.token }, post)
+                : await create(post, { t: session.token });
+            if (data?.error) setError(data.error);
+            else navigate('/feed');
+        } catch (err) {
+            setError('Could not reach the server.');
+        } finally {
+            setBusy(false);
         }
-        dispatchPostData({field: "ingredients", newValue: borrow});
-        return borrow;
     };
 
-    const [ingredientFields, dispatchIngredients] = useReducer(ingredientSetter, []);
-    const [postTitle, setPostTile] = useState();
+    const handleDelete = async () => {
+        if (!window.confirm('Delete this post?')) return;
+        setBusy(true);
+        try {
+            const data = await remove({ postId }, { t: session.token });
+            if (data?.error) setError(data.error);
+            else navigate('/feed');
+        } catch (err) {
+            setError('Could not reach the server.');
+        } finally {
+            setBusy(false);
+        }
+    };
 
     return (
-        <div>
-            <input type="textfield" id="post_title" name="post_title" required/>
-            <input type="number" id="water_value" name="water_value" required/>
-            <select id="water_unit" name="water_unit">
-                <optgroup label="metric">
-                    <option>ml</option>
-                    <option>l</option>
-                    <option>kl</option>
-                </optgroup>
-                <optgroup label="imperial">
-                    <option>fl oz</option>
-                    <option>gi</option>
-                    <option>pi</option>
-                    <option>qt</option>
-                    <option>gal</option>
-                </optgroup>
-            </select>
+        <form onSubmit={handleSave}>
+            <h1>{postId ? 'Edit post' : 'New post'}</h1>
+
             <div>
-                <p>steep time</p>
-                <p>minutes: <input type="number"/></p>
-                <p>seconds: <input type="number"/></p>
+                <label htmlFor="post_title">Title:</label>
+                <input id="post_title" type="text" required maxLength={255}
+                       value={title} onChange={(e) => setTitle(e.target.value)} />
             </div>
+
             <div>
-                {ingredientDivs.map((item, ind) => (
-                    <div>
-                        <button onClick={dispatchIngredients({index: ind, field: "name"})}>delete</button>
-                        <label for="ingredient_name_{ind}">ingredient:</label>
-                        <input type="textfield" name="ingredient_name_{ind}" onChange={e => dispatchIngredients({index: ind, field: "name", newValue: e.currentTarget.getValue()})} value={ingredientFields[ind].ingredient_name}/>
-                        <label for="ingredient_value_{ind}">ingredient:</label>
-                        <input type="number" name="ingredient_value_{ind}" onChange={e => dispatchIngredients({index: ind, field: "measue", newValue: e.currentTarget.getValue()})} value={ingredientFields[ind].ingredient_value}/>
-                        <label for="ingredient_unit_{ind}">ingredient:</label>
-                        <select name="ingredient_unit_{ind}" onChange={e => dispatchIngredients({index: ind, field: "unit", newValue: e.currentTarget.getValue()})} value={ingredientFields[ind].ingredient_unit}>
-                            <optgroup label="physical">
-                                <option selected default>item</option>
-                                <option>stick</option>
-                            </optgroup>
-                            <optgroup label="liquid">
-                                <optgroup label="metric">
-                                    <option>ml</option>
-                                    <option>l</option>
-                                    <option>kl</option>
-                                </optgroup>
-                                <optgroup label="imperial">
-                                    <option>fl oz</option>
-                                    <option>gi</option>
-                                    <option>pi</option>
-                                    <option>qt</option>
-                                    <option>gal</option>
-                                </optgroup>
-                            </optgroup>
-                            <optgroup label="weight">
-                                <optgroup label="metric">
-                                    <option>mg</option>
-                                    <option>g</option>
-                                    <option>kg</option>
-                                </optgroup>
-                                <optgroup label="imperial">
-                                </optgroup>
-                            </optgroup>
+                <label htmlFor="water_value">Water:</label>
+                <input id="water_value" type="number" min="0" step="any" required
+                       value={waterValue} onChange={(e) => setWaterValue(e.target.value)} />
+                <select value={waterUnit} onChange={(e) => setWaterUnit(e.target.value)}>
+                    {WATER_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
+                </select>
+            </div>
+
+            <div>
+                <p>Steep time</p>
+                <label htmlFor="steep_min">Minutes:</label>
+                <input id="steep_min" type="number" min="0"
+                       value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+                <label htmlFor="steep_sec">Seconds:</label>
+                <input id="steep_sec" type="number" min="0" max="59"
+                       value={seconds} onChange={(e) => setSeconds(e.target.value)} />
+            </div>
+
+            <div>
+                <p>Ingredients</p>
+                {ingredients.map((item, index) => (
+                    <div key={index}>
+                        <input type="text" placeholder="ingredient" aria-label={`Ingredient ${index + 1} name`}
+                               value={item.ingredient_name}
+                               onChange={(e) => changeIngredient(index, 'ingredient_name', e.target.value)} />
+                        <input type="number" min="0" step="any" placeholder="amount" aria-label={`Ingredient ${index + 1} amount`}
+                               value={item.measure_numeric}
+                               onChange={(e) => changeIngredient(index, 'measure_numeric', e.target.value)} />
+                        <select aria-label={`Ingredient ${index + 1} unit`} value={item.measure_unit}
+                                onChange={(e) => changeIngredient(index, 'measure_unit', e.target.value)}>
+                            {INGREDIENT_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
                         </select>
+                        <button type="button" onClick={() => removeIngredient(index)}>Remove</button>
                     </div>
                 ))}
-                <button onClick={dispatchIngredients({field: "add", newValue: {ingredient_name: "", ingredient_value: "", ingredient_unit: ""}})}>Add Ingredient</button>
+                <button type="button" onClick={addIngredient}>Add ingredient</button>
             </div>
-            <button>{postExistedBefore?"update":"create"}</button>
-        </div>
+
+            {error && <p role="alert">{error}</p>}
+
+            <button type="submit" disabled={busy}>{postId ? 'Save changes' : 'Create post'}</button>
+            {postId && <button type="button" disabled={busy} onClick={handleDelete}>Delete post</button>}
+            <Link to="/feed">Cancel</Link>
+        </form>
     );
 }

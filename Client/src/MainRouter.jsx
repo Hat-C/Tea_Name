@@ -16,6 +16,7 @@ const MainRouter = () => {
                 <Route path="/sign" element={<Sign />} />
                 <Route path="/feed" element={<Feed />} />
                 <Route path="/postEdit" element={<PostEdit />} />
+                <Route path="/postEdit/:postId" element={<PostEdit />} />
             </Routes>
         </div>
     );

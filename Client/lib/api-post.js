@@ -15,13 +15,14 @@ const handleError = (err) => {
     throw err;
 };
 
-const create = async (post) => {
+const create = async (post, { t } = {}) => {
     try {
         const response = await fetch(API_BASE, {
             method: "POST",
             headers: {
                 Accept: "application/json",
                 "Content-Type": "application/json",
+                Authorization: `Bearer ${t}`,
             },
             body: JSON.stringify(post),
         });
