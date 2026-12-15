@@ -1,0 +1,23 @@
+Card Name,List,Labels,Description
+Set up GitHub repo and branches,Done,Must,Owner: Hat
+User model and user CRUD API,Done,Must,Owner: Hat
+Sign-in and sign-out API (JWT),Done,Must,Owner: Hat
+Login page UI,Done,Must,Owner: Sam
+Recipe listing page with template card,Done,Must,Owner: Sam
+Team logo,Done,Must,Owner: Drecoo
+"External design document (ER, use cases, wireframes)",Done,Must,Owner: Drecoo
+Fix JWT secret and sign-in lookup bug,Doing,Must,Owner: Hat
+Navigation bar with logo and current page,Doing,Must,Owner: Sam
+Post and ingredient CRUD API,Doing,Must,Owner: Hat
+Connect React to Express API,To Do,Must,Owner: Sam + Hat
+Sign-up page,To Do,Must,Owner: Sam
+Create / edit / delete recipe pages,To Do,Must,Owner: Sam
+Recipe details page,To Do,Must,Owner: Sam
+"My Profile page (update, delete account)",To Do,Must,Owner: Sam
+Unit dropdown for ingredients,To Do,Should,Owner: Sam
+Project video and two-slide deck,To Do,Must,Owner: All
+Unit and E2E tests,Product Backlog,Should,Owner: Hat
+Deploy to cloud (Atlas + hosting),Product Backlog,Must,Owner: All
+"CI/CD demo (branch, merge, redeploy)",Product Backlog,Should,Owner: All
+Recipe reviews and ratings,Product Backlog,Could,Owner: —
+Final presentation slides and demo video,Product Backlog,Must,Owner: All
