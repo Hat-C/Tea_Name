@@ -2,7 +2,7 @@
 import React from 'react';
 import { Route, Routes } from 'react-router-dom';
 
-import Login from './login.jsx';
+import Sign from './login.jsx';
 import Layout from '../components/layout/Layout.jsx';
 import Feed from './feed.jsx';
 import PostEdit from './createUpdatePost.jsx';
@@ -13,7 +13,7 @@ const MainRouter = () => {
             <Layout />
 
             <Routes>
-                <Route path="/login" element={<Login />} />
+                <Route path="/sign" element={<Sign />} />
                 <Route path="/feed" element={<Feed />} />
                 <Route path="/postEdit" element={<PostEdit />} />
             </Routes>

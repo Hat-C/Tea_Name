@@ -94,7 +94,7 @@ export default function Posts() {
     return (
         <div className="feed">
 
-            {currentUserId!=null?(
+            {auth.isAuthenticated()?(
                 <button onclick={createPost()}>
                     <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
                         <path d="M3 21l3.5-.8L19.2 7.5a1.6 1.6 0 000-2.3l-.4-.4a1.6 1.6 0 00-2.3 0L3.8 17.5 3 21z"
