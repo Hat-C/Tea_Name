@@ -29,8 +29,33 @@ export default function Posts() {
     const [usernames, setUsernames] = useState({});
     const [error, setError] = useState('');
 
+    
     // The signed-in user's id, or undefined if nobody is signed in
     const currentUserId = auth.isAuthenticated()?.user?._id;
+
+
+    const createPost = () => {
+        const post = {
+            post_title: "title",
+            user_id: currentUserId,
+            steep_in_seconds: 0,
+            waterNeededValue: 0,
+            waterNeededUnit: "ml",
+            ingredients: []
+        }
+        create(post).then((data) => {
+            if (data.error) {
+                setValues({ ...values, error: data.error});
+            } else {
+                Navigate('/editPost');
+                setOpen(true);
+            }
+        });
+    }
+
+    const updatePost = (post_id) => {
+        Navigate('/editPost/'+post_id);
+    }
 
     useEffect(() => {
         const abortController = new AbortController();
@@ -63,6 +88,15 @@ export default function Posts() {
 
     return (
         <div className="feed">
+            {currentUserId === item.user_id && (
+                <Link className="post-create" to={`/edit/${item._id}`} title="Create post" aria-label="Create post">
+                    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+                        <path d="M3 21l3.5-.8L19.2 7.5a1.6 1.6 0 000-2.3l-.4-.4a1.6 1.6 0 00-2.3 0L3.8 17.5 3 21z"
+                              fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                        <path d="M15 6.5l2.5 2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                    </svg>
+                </Link>
+            )}
             {posts.map((item) => (
                 <article className="post-card" key={item._id}>
                     <div className="post-header">
