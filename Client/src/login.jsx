@@ -22,7 +22,7 @@ export default function Login() {
         setBusy(true);
         try {
             // the server reads "username" and "password" from the request body
-            const data = await signin({ username, password });
+            const data = await signin({ username: username, password: password });
             if (data?.token) {
                 auth.authenticate(data, () => navigate('/feed'));
             } else {
