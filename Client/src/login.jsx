@@ -13,6 +13,20 @@ const Login = () => {
 
     const [prompt, setPrompt] = useState();
 
+    function signUp() {
+        const abortController = new AbortController();
+        const signal = abortController.signal;
+        user = {user_name: username, password: password}
+        create(user).then((data) => {
+            if (data.error) {
+                setValues({ ...values, error: data.error});
+            } else {
+                setPrompt("account created");
+                setOpen(true);
+            }
+        });
+    }
+
     function logIn() {
         const abortController = new AbortController();
         const signal = abortController.signal;
@@ -58,8 +72,8 @@ const Login = () => {
                         onChange={e => setPassword(e.target.value)}
                     />
                 </div>
-                <button type="submit">Sign In</button>
-                <button type="submit">Register</button>
+                <button type="submit" onclick={signUp()}>Sign In</button>
+                <button type="submit" onclick={logIn()}>Register</button>
                 <p>{prompt}</p>
             </form>
         </div>
