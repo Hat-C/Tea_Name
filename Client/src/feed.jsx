@@ -52,14 +52,14 @@ export default function Posts() {
             if (data.error) {
                 setValues({ ...values, error: data.error});
             } else {
-                navigate('/editPost');
+                navigate('/postEdit/'+data._id);
                 setOpen(true);
             }
         });
     }
 
     const updatePost = (post_id) => {
-        navigate('/editPost/'+post_id);
+        navigate('/postEdit/'+post_id);
     }
 
     useEffect(() => {
@@ -93,7 +93,8 @@ export default function Posts() {
 
     return (
         <div className="feed">
-            {currentUserId!=null && (
+
+            {currentUserId!=null?(
                 <button onclick={createPost()}>
                     <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
                         <path d="M3 21l3.5-.8L19.2 7.5a1.6 1.6 0 000-2.3l-.4-.4a1.6 1.6 0 00-2.3 0L3.8 17.5 3 21z"
@@ -101,6 +102,8 @@ export default function Posts() {
                         <path d="M15 6.5l2.5 2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
                     </svg>
                 </button>
+            ):(
+            <div>log in to make posts</div>
             )}
             {posts.map((item) => (
                 <article className="post-card" key={item._id}>
@@ -110,15 +113,15 @@ export default function Posts() {
                             <p className="post-username">{usernames[item.user_id] || ''}</p>
                         </div>
 
-                        {currentUserId === item.user_id && (
-                            <button onclick={updatePost(item.user_id)}>
+                        {currentUserId === item.user_id?(
+                            <button onclick={updatePost(item._id)}>
                                 <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
                                     <path d="M3 21l3.5-.8L19.2 7.5a1.6 1.6 0 000-2.3l-.4-.4a1.6 1.6 0 00-2.3 0L3.8 17.5 3 21z"
                                           fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
                                     <path d="M15 6.5l2.5 2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
                                 </svg>
                             </button>
-                        )}
+                        ):(<div/>)}
                     </div>
 
                     <p className="post-summary">
