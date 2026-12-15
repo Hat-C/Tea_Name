@@ -1,65 +1,82 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { create } from '../lib/api-user.js';
+import { signin } from '../lib/api-auth.js';
+import auth from '../lib/Auth-helper.js';
 
-import React from 'react';
-import { create } from "../lib/api-user.js";
-import { signin } from "../lib/api-auth.js";
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-
-const Login = () => {
-
-    const [username, setUsername] = useState();
-    const [password, setPassword] = useState();
+function Login() {
     const navigate = useNavigate();
-    //trying this lmk if it fails ^
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [message, setMessage] = useState('');
+    const [busy, setBusy] = useState(false);
 
-    const [prompt, setPrompt] = useState();
-
-    function signUp() {
-        const abortController = new AbortController();
-        const signal = abortController.signal;
-        user = {user_name: username, password: password}
-        create(user).then((data) => {
-            if (data.error) {
-                setValues({ ...values, error: data.error});
+    // Sign In button (also runs when the user presses Enter in a field)
+    async function handleSignIn(event) {
+        event.preventDefault(); // stops the browser from reloading and putting the password in the URL
+        setMessage('');
+        if (!username || !password) {
+            setMessage('Please enter a username and password.');
+            return;
+        }
+        setBusy(true);
+        try {
+            // the server reads "username" and "password" from the request body
+            const data = await signin({ username, password });
+            if (data?.token) {
+                auth.authenticate(data, () => navigate('/feed'));
             } else {
-                setPrompt("account created");
-                setOpen(true);
+                setMessage(data?.message || data?.error || 'Sign in failed.');
             }
-        });
+        } catch (err) {
+            setMessage('Could not reach the server.');
+        } finally {
+            setBusy(false);
+        }
     }
 
-    function logIn() {
-        const abortController = new AbortController();
-        const signal = abortController.signal;
-        user = {user_name: username, password: password}
-        signin(user).then((data) => {
+    // Register button
+    async function handleRegister() {
+        setMessage('');
+        if (!username || !password) {
+            setMessage('Enter a username and a password (6 or more characters), then press Register.');
+            return;
+        }
+        setBusy(true);
+        try {
+            const data = await create({ user_name: username, password });
             if (data?.error) {
-                console.log(data.error);
-                setPrompt("could not log in");
+                setMessage(data.error);
             } else {
-                setPrompt("logging in");
-                auth.authenticate(data, () => {
-                    setValues({ ...values, error: "", redirectToReferrer: true });
-                });
-                //tell it to go to feed, you don't need to be logged in to view it just send it there automatically
-                navigate('/feed');
-                //This would be the line to do that if it works it should send the user to listing
+                // log the new user straight in
+                const session = await signin({ username, password });
+                if (session?.token) {
+                    auth.authenticate(session, () => navigate('/feed'));
+                } else {
+                    setMessage('Account created. You can sign in now.');
+                }
             }
-        });
+        } catch (err) {
+            setMessage('Could not reach the server.');
+        } finally {
+            setBusy(false);
+        }
     }
 
     return (
         <div>
             <h1>Log In</h1>
 
-            <form>
+            <form onSubmit={handleSignIn}>
                 <div>
                     <label htmlFor="username">Username:</label>
                     <input
                         type="text"
                         id="username"
                         name="username"
+                        value={username}
                         required
-                        onChange={e => setUsername(e.target.value)}
+                        onChange={(e) => setUsername(e.target.value)}
                     />
                 </div>
                 <div>
@@ -68,16 +85,16 @@ const Login = () => {
                         type="password"
                         id="password"
                         name="password"
+                        value={password}
                         required
-                        onChange={e => setPassword(e.target.value)}
+                        onChange={(e) => setPassword(e.target.value)}
                     />
                 </div>
-                <button type="submit" onclick={signUp()}>Sign In</button>
-                <button type="submit" onclick={logIn()}>Register</button>
-                <p>{prompt}</p>
+                <button type="submit" disabled={busy}>Sign In</button>
+                <button type="button" disabled={busy} onClick={handleRegister}>Register</button>
             </form>
+
+            {message && <p role="alert">{message}</p>}
         </div>
     );
 }
-
-export default Login;
