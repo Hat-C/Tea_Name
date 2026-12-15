@@ -31,7 +31,7 @@ const Login = () => {
         const abortController = new AbortController();
         const signal = abortController.signal;
         user = {user_name: username, password: password}
-        signIn(user).then((data) => {
+        signin(user).then((data) => {
             if (data?.error) {
                 console.log(data.error);
                 setPrompt("could not log in");
