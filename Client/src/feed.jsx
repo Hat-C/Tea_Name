@@ -27,7 +27,7 @@ function formatIngredient(ingredient) {
 }
 
 export default function Posts() {
-    const navigate = useNavigate();
+    //const toPostEdit = useNavigate();
 
 
     const [posts, setPosts] = useState([]);
@@ -52,14 +52,14 @@ export default function Posts() {
             if (data.error) {
                 setValues({ ...values, error: data.error});
             } else {
-                navigate('/postEdit/'+data._id);
+                useNavigate('/postEdit/'+data._id);
                 setOpen(true);
             }
         });
     }
 
     const updatePost = (post_id) => {
-        navigate('/postEdit/'+post_id);
+        useNavigate('/postEdit/'+post_id);
     }
 
     useEffect(() => {
