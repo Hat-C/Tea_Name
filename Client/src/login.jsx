@@ -4,20 +4,28 @@ import { create } from "../lib/api-user.js";
 import { signin } from "../lib/api-auth.js";
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 
-function Login() {
+const Login = () => {
 
     const [username, setUsername] = useState();
     const [password, setPassword] = useState();
     const navigate = useNavigate();
     //trying this lmk if it fails ^
 
+    const [prompt, setPrompt] = useState();
+
     function logIn() {
         const abortController = new AbortController();
         const signal = abortController.signal;
-        signIn(signal).then((data) => {
+        user = {user_name: username, password: password}
+        signIn(user).then((data) => {
             if (data?.error) {
                 console.log(data.error);
+                setPrompt("could not log in");
             } else {
+                setPrompt("logging in");
+                auth.authenticate(data, () => {
+                    setValues({ ...values, error: "", redirectToReferrer: true });
+                });
                 //tell it to go to feed, you don't need to be logged in to view it just send it there automatically
                 navigate('/feed');
                 //This would be the line to do that if it works it should send the user to listing
@@ -52,6 +60,7 @@ function Login() {
                 </div>
                 <button type="submit">Sign In</button>
                 <button type="submit">Register</button>
+                <p>{prompt}</p>
             </form>
         </div>
     );
