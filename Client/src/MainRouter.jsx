@@ -2,7 +2,6 @@
 import React from 'react';
 import { Route, Routes } from 'react-router-dom';
 
-import Listing from './listing.jsx';
 import Login from './login.jsx';
 import Layout from '../components/layout/Layout.jsx';
 import Feed from './feed.jsx';
