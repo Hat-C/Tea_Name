@@ -75,7 +75,7 @@ const create = async (req, res) => {
 
 const list = async (req, res) => {
     try {
-        let users = await User.find().select("_id user_name hashed_password salt");
+        let users = await User.find().select("_id user_name hashed_password");
         res.json(users);
     } catch (err) {
         return res.status(400).json({error: errorHandler.getErrorMessage(err)});

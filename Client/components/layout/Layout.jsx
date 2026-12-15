@@ -7,8 +7,8 @@ export default function Layout() {
     <img src={logoImage} alt="logo" />
     <h1>TeaName</h1>
     <nav>
-    <Link to="/listing">Listings</Link> |
-    <Link to="/login">Login</Link>
+    <Link to="/login">Login</Link> |
+    <Link to="/feed">Posts</Link>
     </nav>
     <hr />
     </div>

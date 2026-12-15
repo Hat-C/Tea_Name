@@ -4,8 +4,54 @@ import { create, update, read } from "../lib/api-post.js";
 
 export default function PostsSetter() {
 //HOPEFULLY this dispatcher only changes the one OBJECT field, still needs a method to set all the INPUT at once when the original values are read for UPDATING a post
+    const [postExistedBefore, setPostExistedBefore] = useState();
+    const { postId } = useParams();
 
-     const ingredientSetter = (state, action) => {
+    
+    const postUpdater = (state, action) => {
+        console.log(action);
+        if(action.setAll!=null&&action.setAll) {
+            return action.postData;
+        } else {
+            let borrow = postData;
+            switch(action.field) {
+                case "title":
+                    borrow.post_title = action.newValue;
+                    break;
+                case "steep_time":
+                    borrow.steep_in_seconds = action.newValue;
+                    break;
+                case "water_needed_value":
+                    borrow.waterNeededValue = action.newValue;
+                    break;
+                case "water_needed_unit":
+                    borrow.waterNeededUnit = action.newValue;
+                    break;
+                case "ingredients":
+                    borrow.ingredients = action.newValue;
+                    break;
+            }
+            return borrow;
+        }
+        
+    };
+    
+    useEffect(() => {
+        const abortController = new AbortController();
+        const { signal } = abortController;
+
+        read(signal)
+            .then((data) => {
+                if (data?.error) setError(data.error);
+                else dispatchPostData({setAll: true, postData: data});
+            })
+            .catch((err) => {
+                if (err.name !== 'AbortError') setError('Could not load posts.');
+            });
+        return () => abortController.abort();
+    }, []);
+
+    const ingredientSetter = (state, action) => {
         console.log(action);
         let borrow = ingredientDivs;
         switch(action.field) {
@@ -18,11 +64,19 @@ export default function PostsSetter() {
             case "unit":
                 borrow[action.index].ingredient_unit = action.newValue;
                 break;
+            case "remove":
+                borrow.splice(action.index, 1);
+                break;
+            case "add":
+                borrow.push(action.newValue);
+                break;
         }
+        dispatchPostData({field: "ingredients", newValue: borrow});
         return borrow;
     };
 
-    const [ingredientFields, dispatchIngredients] = useReducer(PostsSetter, );
+    const [ingredientFields, dispatchIngredients] = useReducer(ingredientSetter, []);
+    const [postTitle, setPostTile] = useState();
 
 
     useEffect(() => {
@@ -64,13 +118,13 @@ export default function PostsSetter() {
             <div>
                 {ingredientDivs.map((item, ind) => (
                     <div>
-                        <button>delete</button>
+                        <button onClick={dispatchIngredients({index: ind, field: "name"})}>delete</button>
                         <label for="ingredient_name_{ind}">ingredient:</label>
-                        <input type="textfield" name="ingredient_name_{ind}" onChange={e => dispatchIngredients({index: ind,field: "name",newValue: e.currentTarget.getValue()})} value={ingredientFields[ind].ingredient_name}/>
+                        <input type="textfield" name="ingredient_name_{ind}" onChange={e => dispatchIngredients({index: ind, field: "name", newValue: e.currentTarget.getValue()})} value={ingredientFields[ind].ingredient_name}/>
                         <label for="ingredient_value_{ind}">ingredient:</label>
-                        <input type="number" name="ingredient_value_{ind}" onChange={e => dispatchIngredients({index: ind,field: "measue",newValue: e.currentTarget.getValue()})} value={ingredientFields[ind].ingredient_value}/>
+                        <input type="number" name="ingredient_value_{ind}" onChange={e => dispatchIngredients({index: ind, field: "measue", newValue: e.currentTarget.getValue()})} value={ingredientFields[ind].ingredient_value}/>
                         <label for="ingredient_unit_{ind}">ingredient:</label>
-                        <select name="ingredient_unit_{ind}" onChange={e => dispatchIngredients({index: ind,field: "unit",newValue: e.currentTarget.getValue()})} value={ingredientFields[ind].ingredient_unit}>
+                        <select name="ingredient_unit_{ind}" onChange={e => dispatchIngredients({index: ind, field: "unit", newValue: e.currentTarget.getValue()})} value={ingredientFields[ind].ingredient_unit}>
                             <optgroup label="physical">
                                 <option selected default>item</option>
                                 <option>stick</option>
@@ -101,7 +155,9 @@ export default function PostsSetter() {
                         </select>
                     </div>
                 ))}
+                <button onClick={dispatchIngredients({field: "add", newValue: {ingredient_name: "", ingredient_value: "", ingredient_unit: ""}})}>Add Ingredient</button>
             </div>
+            <button>{postExistedBefore?"update":"create"}</button>
         </div>
     );
 }
